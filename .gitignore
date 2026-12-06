@@ -1,0 +1,6 @@
+# Worksheet 2 generated files
+worksheet2/logQ.txt
+worksheet2/*.iso
+worksheet2/kernel.elf
+worksheet2/iso/boot/kernel.elf
+worksheet2/**/*.o
