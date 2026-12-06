@@ -39,15 +39,15 @@ void interrupts_install_idt()
     );
 
     idt.address = (u32int) &idt_descriptors;
-    idt.size = sizeof(struct IDTDescriptor)
-             * INTERRUPTS_DESCRIPTOR_COUNT;
+    idt.size = sizeof(idt_descriptors) - 1;
 
     load_idt((u32int) &idt);
 
     pic_remap(PIC_1_OFFSET, PIC_2_OFFSET);
 
-    // Unmask keyboard interrupt (IRQ1)
-    outb(0x21, inb(0x21) & ~(1 << 1));
+    outb(PIC_1_DATA, 0xFD);
+
+    outb(PIC_2_DATA, 0xFF);
 }
 
 
