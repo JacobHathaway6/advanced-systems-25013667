@@ -16,8 +16,26 @@ drivers/io.o: drivers/io.asm
 drivers/framebuffer.o: drivers/framebuffer.c drivers/framebuffer.h drivers/io.h
 	$(CC) -m32 -ffreestanding -fno-stack-protector -fno-pie -c $< -o $@
 
-kernel.elf: source/loader.o source/kernel.o drivers/io.o drivers/framebuffer.o source/link.ld
-	$(LD) -T source/link.ld -melf_i386 source/loader.o source/kernel.o drivers/io.o drivers/framebuffer.o -o kernel.elf
+drivers/pic.o: drivers/pic.c drivers/pic.h drivers/io.h drivers/types.h
+	$(CC) -m32 -ffreestanding -fno-stack-protector -fno-pie -c $< -o $@
+
+keyboard.o: keyboard.c keyboard.h drivers/io.h drivers/types.h
+	$(CC) -m32 -ffreestanding -fno-stack-protector -fno-pie -c $< -o $@
+
+interrupts.o: interrupts.c interrupts.h keyboard.h drivers/pic.h drivers/io.h drivers/framebuffer.h
+	$(CC) -m32 -ffreestanding -fno-stack-protector -fno-pie -c $< -o $@
+
+interrupt_asm.o: interrupt_asm.s
+	$(NASM) -f elf $< -o $@
+
+interrupt_handlers.o: interrupt_handlers.s
+	$(NASM) -f elf $< -o $@
+
+hardware_interrupt_enabler.o: hardware_interrupt_enabler.s
+	$(NASM) -f elf $< -o $@
+
+kernel.elf: source/loader.o source/kernel.o drivers/io.o drivers/framebuffer.o drivers/pic.o keyboard.o interrupts.o interrupt_asm.o interrupt_handlers.o hardware_interrupt_enabler.o source/link.ld
+	$(LD) -T source/link.ld -melf_i386 source/loader.o source/kernel.o drivers/io.o drivers/framebuffer.o drivers/pic.o keyboard.o interrupts.o interrupt_asm.o interrupt_handlers.o hardware_interrupt_enabler.o -o kernel.elf
 
 iso/boot/kernel.elf: kernel.elf
 	cp kernel.elf iso/boot/kernel.elf
